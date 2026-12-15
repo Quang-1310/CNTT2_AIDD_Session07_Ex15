@@ -1,15 +1,5 @@
 import {useEffect, useState} from 'react';
-
-const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-
-function formatDate(isoDate) {
-  const [year, month, day] = isoDate.split('-').map(Number);
-  const date = new Date(year, month - 1, day);
-  const weekday = WEEKDAYS[date.getDay()];
-  const dd = String(day).padStart(2, '0');
-  const mm = String(month).padStart(2, '0');
-  return `${weekday}, ${dd}/${mm}`;
-}
+import {formatDate} from './format-date.js';
 
 export default function MyBookings({onBookRoom}) {
   const [bookings, setBookings] = useState([]);
@@ -142,6 +132,9 @@ export default function MyBookings({onBookRoom}) {
                     <p className="booking-time">
                       {formatDate(booking.date)} · {booking.startTime}–{booking.endTime}
                     </p>
+                    {Boolean(booking.underMaintenance) && (
+                      <p className="maintenance-warning">Phòng bảo trì trong ngày này. Lịch đặt vẫn được giữ.</p>
+                    )}
                   </div>
                   <div className="booking-actions">
                     {isConfirming ? (
@@ -209,7 +202,7 @@ export default function MyBookings({onBookRoom}) {
                         />
                       </label>
                     </div>
-                    {editError && <p className="booking-edit-error">{editError}</p>}
+                    {editError && <p className="booking-edit-error" role="alert">{editError}</p>}
                     <div className="booking-edit-actions">
                       <button type="submit" className="btn-primary" disabled={savingId === booking.id}>
                         Lưu giờ

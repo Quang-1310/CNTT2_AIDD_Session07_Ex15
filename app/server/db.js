@@ -4,12 +4,22 @@ import {fileURLToPath} from 'node:url';
 export const db = new DatabaseSync(fileURLToPath(new URL('./data.db', import.meta.url)));
 
 db.exec(`
+  PRAGMA busy_timeout = 5000;
   CREATE TABLE IF NOT EXISTS rooms (id INTEGER PRIMARY KEY, name TEXT NOT NULL, capacity INTEGER NOT NULL);
   CREATE TABLE IF NOT EXISTS bookings (
     id INTEGER PRIMARY KEY, room_id INTEGER NOT NULL REFERENCES rooms(id), owner TEXT NOT NULL,
     title TEXT NOT NULL, date TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL,
     cancelled_at TEXT
   );
+  CREATE TABLE IF NOT EXISTS room_maintenance (
+    id INTEGER PRIMARY KEY,
+    room_id INTEGER NOT NULL REFERENCES rooms(id),
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL CHECK (start_date <= end_date),
+    cancelled_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS active_maintenance_by_room
+    ON room_maintenance (room_id, start_date, end_date) WHERE cancelled_at IS NULL;
 `);
 
 const columns = db.prepare('PRAGMA table_info(bookings)').all();

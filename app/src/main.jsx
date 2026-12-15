@@ -3,12 +3,14 @@ import {createRoot} from 'react-dom/client';
 import BookingForm from './BookingForm.jsx';
 import MyBookings from './MyBookings.jsx';
 import Rooms from './Rooms.jsx';
+import RoomMaintenance from './RoomMaintenance.jsx';
 import './styles.css';
 
 const TITLES = {
   rooms: 'Phòng họp',
   book: 'Đặt phòng họp',
   my: 'Lịch của tôi',
+  maintenance: 'Bảo trì phòng',
 };
 
 function App() {
@@ -46,11 +48,19 @@ function App() {
           >
             Lịch của tôi
           </button>
+          <button
+            type="button"
+            className={screen === 'maintenance' ? 'nav-btn active' : 'nav-btn'}
+            onClick={() => setScreen('maintenance')}
+          >
+            Bảo trì phòng
+          </button>
         </nav>
       </header>
       {screen === 'rooms' && <Rooms onBookRoom={handleBookRoom} />}
       {screen === 'book' && <BookingForm initialRoomId={selectedRoomId} />}
       {screen === 'my' && <MyBookings onBookRoom={() => handleBookRoom()} />}
+      {screen === 'maintenance' && <RoomMaintenance />}
     </main>
   );
 }

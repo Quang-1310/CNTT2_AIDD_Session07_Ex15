@@ -6,6 +6,7 @@ export default function BookingForm({initialRoomId}) {
   const [rooms, setRooms] = useState([]);
   const [form, setForm] = useState({...empty, roomId: initialRoomId ? String(initialRoomId) : empty.roomId});
   const [message, setMessage] = useState('');
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     fetch('/api/rooms').then((response) => response.json()).then(setRooms);
@@ -15,9 +16,15 @@ export default function BookingForm({initialRoomId}) {
 
   const submit = async (event) => {
     event.preventDefault();
-    const response = await fetch('/api/bookings', {method: 'POST', body: JSON.stringify(form)});
-    const result = await response.json();
-    setMessage(response.ok ? 'Đã đặt phòng' : result.error);
+    try {
+      const response = await fetch('/api/bookings', {method: 'POST', body: JSON.stringify(form)});
+      const result = await response.json();
+      setFailed(!response.ok);
+      setMessage(response.ok ? 'Đã đặt phòng' : result.error);
+    } catch {
+      setFailed(true);
+      setMessage('Không thể đặt phòng. Vui lòng thử lại.');
+    }
   };
 
   return (
@@ -28,7 +35,7 @@ export default function BookingForm({initialRoomId}) {
       <label>Từ <input type="time" {...field('startTime')} /></label>
       <label>Đến <input type="time" {...field('endTime')} /></label>
       <button>Đặt phòng</button>
-      <p>{message}</p>
+      {message && <p role={failed ? 'alert' : 'status'} className={failed ? 'error-text booking-message' : 'booking-message'}>{message}</p>}
     </form>
   );
 }
